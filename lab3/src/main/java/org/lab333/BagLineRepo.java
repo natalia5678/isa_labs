@@ -7,6 +7,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface BagLineRepo extends JpaRepository<BagLine, UUID> {
+public interface BagLineRepo extends JpaRepository<BagLine, UUID> { // provides CRUD
     Optional<BagLine> findByName(String name);
 }

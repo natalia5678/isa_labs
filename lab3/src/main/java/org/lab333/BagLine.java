@@ -36,6 +36,10 @@ public class BagLine implements Comparable<BagLine>, Serializable {
     @Column(name = "debut_year", nullable = false)
     private final int debutYear;
 
+    // fetch = FetchType.LAZY ensures loading a BagLine does not automatically query
+    // or load all its BagModel rows unless models is actually accessed.
+    // cascade = CascadeType.ALL and orphanRemoval = true propagate lifecycle operations
+    // and clean up detached child models if removed from the list.
     @ToString.Exclude
     @OneToMany(mappedBy = "bagLine", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

@@ -12,12 +12,14 @@ public class DataInitializer {
     private final BagModelService bagModelService;
 
     @Autowired
+    // receives BagLineService and BagModelService from the Spring container
     public DataInitializer(BagLineService bagLineService, BagModelService bagModelService) {
         this.bagLineService = bagLineService;
         this.bagModelService = bagModelService;
     }
 
     @PostConstruct
+    // runs once automatically after the constructor finishes and after all dependencies are injected
     public void init() {
         BagLine birkin = bagLineService.save(BagLine.builder().id(UUID.randomUUID()).name("Birkin").inspirator("Jane Birkin").debutYear(1984).build());
         BagLine kelly = bagLineService.save(BagLine.builder().id(UUID.randomUUID()).name("Kelly").inspirator("Grace Kelly").debutYear(1935).build());

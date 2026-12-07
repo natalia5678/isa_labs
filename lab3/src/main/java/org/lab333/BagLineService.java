@@ -15,7 +15,7 @@ public class BagLineService {
 
     @Autowired
     public BagLineService(BagLineRepo bagLineRepository) {
-        this.bagLineRepository = bagLineRepository;
+        this.bagLineRepository = bagLineRepository; // injection by constructor
     }
 
     @Transactional(readOnly = true)
@@ -35,6 +35,7 @@ public class BagLineService {
 
     @Transactional
     public BagLine save(BagLine bagLine) {
+        // guarantees to have a generated UUID before repository.save(...) runs
         if (bagLine.getId() == null) {
             bagLine.setId(UUID.randomUUID());
         }

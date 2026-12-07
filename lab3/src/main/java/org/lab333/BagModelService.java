@@ -15,7 +15,7 @@ public class BagModelService {
 
     @Autowired
     public BagModelService(BagModelRepo bagModelRepository) {
-        this.bagModelRepository = bagModelRepository;
+        this.bagModelRepository = bagModelRepository; // injection by constructor
     }
 
     @Transactional(readOnly = true)

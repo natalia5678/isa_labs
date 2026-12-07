@@ -1,5 +1,6 @@
 package org.lab333;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -7,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 import java.util.UUID;
 
@@ -34,73 +36,59 @@ public class CliRunner implements CommandLineRunner {
             if (!scanner.hasNextLine()) {
                 break;
             }
-            String cmd = scanner.nextLine().trim().toLowerCase();
+            String cmd = scanner.nextLine();
 
             switch (cmd) {
-                case "commands", "help" -> listCommands();
-                case "list_categories", "list_bag_lines" -> listBagLines();
-                case "list_elements", "list_bag_models" -> listBagModels();
-                case "add_element", "add_bag_model" -> addBagModel(scanner);
-                case "delete_element", "delete_bag_model" -> deleteBagModel(scanner);
-                case "stop", "exit" -> {
+                case "commands" -> listCommands();
+                case "list_bag_lines" -> listBagLines();
+                case "list_bag_models" -> listBagModels();
+                case "add_bag_model" -> addBagModel(scanner);
+                case "delete_bag_model" -> deleteBagModel(scanner);
+                case "stop" -> {
                     System.out.println("Stopping application...");
-                    int exitCode = SpringApplication.exit(context, () -> 0);
+                    int exitCode = SpringApplication.exit(context, () -> 0); // 0 means successful
                     System.exit(exitCode);
                     return;
                 }
-                default -> System.out.println("Unknown command. Type 'commands' to list available commands.");
+                default -> System.out.println("Invalid command, type 'commands' to list available commands.");
             }
         }
     }
 
     private void listCommands() {
-        System.out.println("=== Available Commands ===");
+        System.out.println("  Available commands : ");
         System.out.println("  commands          - List available commands");
-        System.out.println("  list_bag_lines    - List all bag lines (categories)");
-        System.out.println("  list_bag_models   - List all bag models (elements)");
-        System.out.println("  add_bag_model     - Add a new bag model (with bag line selection)");
+        System.out.println("  list_bag_lines    - List all bag lines");
+        System.out.println("  list_bag_models   - List all bag models");
+        System.out.println("  add_bag_model     - Add a new bag model with bag line selection");
         System.out.println("  delete_bag_model  - Delete an existing bag model by UUID");
         System.out.println("  stop              - Stop the application");
     }
 
     private void listBagLines() {
         List<BagLine> lines = bagLineService.findAll();
-        if (lines.isEmpty()) {
-            System.out.println("No bag lines found.");
-            return;
-        }
-        System.out.println("=== Bag Lines ===");
+        System.out.println("  Bag lines : ");
         for (int i = 0; i < lines.size(); i++) {
             BagLine l = lines.get(i);
-            System.out.printf("%d. [%s] %s (%d, inspirator: %s)%n",
-                    i + 1, l.getId(), l.getName(), l.getDebutYear(), l.getInspirator());
+            System.out.printf(
+                    "%d) [%s] %s (%d, inspirator: %s)%n",
+                    i + 1, l.getId(), l.getName(), l.getDebutYear(), l.getInspirator()
+            );
         }
     }
 
     private void listBagModels() {
         List<BagModel> models = bagModelService.findAll();
-        if (models.isEmpty()) {
-            System.out.println("No bag models found.");
-            return;
-        }
-        System.out.println("=== Bag Models ===");
+        System.out.println("  Bag Models : ");
         for (BagModel m : models) {
-            List<BagModel> byLine = m.getBagLine() != null
-                    ? bagModelService.findAllByBagLine(m.getBagLine())
-                    : List.of();
             String lineName = m.getBagLine() != null ? m.getBagLine().getName() : "NONE";
-            System.out.printf("[%s] %s | %s | %s | %dcm | %.2f EUR | Line: %s (total in line: %d)%n",
-                    m.getId(), m.getColor(), m.getLeather(), m.getHardwareType(),
-                    m.getSizeCm(), m.getPriceEur(), lineName, byLine.size());
+            System.out.printf("[%s] | color: %s | leather: %s | hardwareType: %s | size: %dcm | price: %.2f | EUR bag line: %s %n",
+                    m.getId(), m.getColor(), m.getLeather(), m.getHardwareType(), m.getSizeCm(), m.getPriceEur(), lineName);
         }
     }
 
     private void addBagModel(Scanner scanner) {
         List<BagLine> lines = bagLineService.findAll();
-        if (lines.isEmpty()) {
-            System.out.println("No bag lines available.");
-            return;
-        }
 
         System.out.print("Leather: ");
         String leather = scanner.nextLine().trim();
@@ -117,14 +105,15 @@ public class CliRunner implements CommandLineRunner {
         System.out.print("Price (EUR): ");
         double priceEur = Double.parseDouble(scanner.nextLine().trim());
 
-        System.out.println("Select bag line:");
+        System.out.println("Choose bag line out of available: ");
         for (int i = 0; i < lines.size(); i++) {
-            System.out.printf("  %d. %s%n", i + 1, lines.get(i).getName());
+            System.out.printf(" %s%n", lines.get(i).getName());
         }
-        System.out.print("Number: ");
-        int idx = Integer.parseInt(scanner.nextLine().trim()) - 1;
-        if (idx < 0 || idx >= lines.size()) {
-            System.out.println("Invalid bag line selection.");
+        System.out.print("Type in selected bag line name: ");
+        String selected = scanner.nextLine().trim();
+        Optional<BagLine> chosenBagLine = bagLineService.findByName(selected);
+        if (chosenBagLine.isEmpty()) {
+            System.out.println("Bag line not found: " + selected);
             return;
         }
 
@@ -135,11 +124,11 @@ public class CliRunner implements CommandLineRunner {
                 .color(color)
                 .sizeCm(sizeCm)
                 .priceEur(priceEur)
-                .bagLine(lines.get(idx))
+                .bagLine(chosenBagLine.get())
                 .build();
 
         bagModelService.save(created);
-        System.out.println("Added bag model with ID: " + created.getId());
+        System.out.println("Added bag model with ID: " + created.getId() + "Bag line: " + created.getBagLine());
     }
 
     private void deleteBagModel(Scanner scanner) {
