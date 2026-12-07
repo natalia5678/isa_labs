@@ -3,28 +3,49 @@ package org.lab333;
 import lombok.*;
 import java.io.Serial;
 import java.io.Serializable;
+import jakarta.persistence.*;
+import java.util.UUID;
 
 @Getter
 @Setter
 @Builder
 @ToString
-@EqualsAndHashCode
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@NoArgsConstructor(force = true)
+@AllArgsConstructor
+@Entity
+@Table(name = "bag_models")
 public class BagModel implements Comparable<BagModel>, Serializable {
 
     @Serial
     private static final long serialVersionUID = 1;
 
-    private final String leather;
-    private final String hardwareType;
-    private final int sizeCm;
-    private final double priceEur;
-    private final String color;
+    @Id
+    @EqualsAndHashCode.Include
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
 
-    @EqualsAndHashCode.Exclude
+    @Column(name = "leather", nullable = false)
+    private String leather;
+
+    @Column(name = "hardware_type", nullable = false)
+    private String hardwareType;
+
+    @Column(name = "size_cm", nullable = false)
+    private int sizeCm;
+
+    @Column(name = "price_eur", nullable = false)
+    private double priceEur;
+
+    @Column(name = "color", nullable = false)
+    private String color;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bag_line_id", nullable = false)
     @ToString.Exclude // prevents calling BagLine.toString()
     private BagLine bagLine;
 
-    @ToString.Include(name = "bagLine") // acts like a foreign key; ensures two-way relationship
+    @ToString.Include(name = "bagLine")
     private String bagLineName() {
         return bagLine == null ? "none" : bagLine.getName();
     }

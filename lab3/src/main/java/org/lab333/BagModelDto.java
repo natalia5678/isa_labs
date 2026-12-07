@@ -2,11 +2,13 @@ package org.lab333;
 
 import lombok.Builder;
 import lombok.Value;
+import java.util.UUID;
 
 @Value
 @Builder
 public class BagModelDto implements Comparable<BagModelDto> {
 
+    UUID id;
     String leather;
     String hardwareType;
     int sizeCm;
@@ -16,6 +18,7 @@ public class BagModelDto implements Comparable<BagModelDto> {
 
     public static BagModelDto from(BagModel m) {
         return BagModelDto.builder()
+                .id(m.getId())
                 .leather(m.getLeather())
                 .hardwareType(m.getHardwareType())
                 .sizeCm(m.getSizeCm())
