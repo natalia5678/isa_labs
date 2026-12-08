@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface BagModelRepo extends JpaRepository<BagModel, UUID> {
 
     @Override
-    @EntityGraph(attributePaths = "bagLine")
+    @EntityGraph(attributePaths = "bagLine") // to prevent listing Bag Lines
     List<BagModel> findAll();
 
     List<BagModel> findAllByBagLine(BagLine bagLine); // generates query from method name

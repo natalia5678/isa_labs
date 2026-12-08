@@ -24,26 +24,15 @@ public class BagLineService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<BagLine> findById(UUID id) {
-        return bagLineRepository.findById(id);
-    }
-
-    @Transactional(readOnly = true)
     public Optional<BagLine> findByName(String name) {
         return bagLineRepository.findByName(name);
     }
 
     @Transactional
     public BagLine save(BagLine bagLine) {
-        // guarantees to have a generated UUID before repository.save(...) runs
         if (bagLine.getId() == null) {
             bagLine.setId(UUID.randomUUID());
         }
         return bagLineRepository.save(bagLine);
-    }
-
-    @Transactional
-    public void deleteById(UUID id) {
-        bagLineRepository.deleteById(id);
     }
 }

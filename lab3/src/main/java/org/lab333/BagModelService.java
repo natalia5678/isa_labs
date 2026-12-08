@@ -28,16 +28,6 @@ public class BagModelService {
         return bagModelRepository.findById(id);
     }
 
-    @Transactional(readOnly = true)
-    public List<BagModel> findAllByBagLine(BagLine bagLine) {
-        return bagModelRepository.findAllByBagLine(bagLine);
-    }
-
-    @Transactional(readOnly = true)
-    public List<BagModel> findAllByBagLineId(UUID bagLineId) {
-        return bagModelRepository.findAllByBagLineId(bagLineId);
-    }
-
     @Transactional
     public BagModel save(BagModel bagModel) {
         if (bagModel.getId() == null) {

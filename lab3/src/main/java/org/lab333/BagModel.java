@@ -42,7 +42,7 @@ public class BagModel implements Comparable<BagModel>, Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bag_line_id", nullable = false)
-    @ToString.Exclude // prevents calling BagLine.toString()
+    @ToString.Exclude
     private BagLine bagLine;
 
     @ToString.Include(name = "bagLine")
