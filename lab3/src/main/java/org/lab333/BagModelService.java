@@ -40,4 +40,13 @@ public class BagModelService {
     public void deleteById(UUID id) {
         bagModelRepository.deleteById(id);
     }
+
+    //ADDED
+    @Transactional
+    public void delete(BagModel bagModel) {
+        if (bagModel.getBagLine() != null) {
+            bagModel.getBagLine().removeModel(bagModel); // removes also from bagline list of models
+        }
+        bagModelRepository.delete(bagModel);
+    }
 }

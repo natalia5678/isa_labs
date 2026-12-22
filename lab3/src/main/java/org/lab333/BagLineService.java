@@ -35,4 +35,15 @@ public class BagLineService {
         }
         return bagLineRepository.save(bagLine);
     }
+
+    // ADDED
+    @Transactional(readOnly = true) // opens read-only jpa transaction
+    public Optional<BagLine> findById(UUID id) {
+        return bagLineRepository.findById(id); // returns 404 not found if missing
+    }
+
+    @Transactional
+    public void deleteById(UUID id) { // triggers jpa cascade, orphan removal on its models
+        bagLineRepository.deleteById(id);
+    }
 }
