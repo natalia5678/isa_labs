@@ -1,0 +1,84 @@
+@baseUrl = http://localhost:8080
+@lineId = 27160d19-6688-4990-b79e-af78a642d708
+@missingLineId = 99999999-9999-9999-9999-999999999999
+@modelId = b0adffe1-a231-4523-a98f-ac4ef9b12ca7
+
+### Get all bag lines
+GET {{baseUrl}}/api/bag-lines
+
+### Create bag line
+POST {{baseUrl}}/api/bag-lines
+Content-Type: application/json
+
+{
+  "name": "Evelyne",
+  "inspirator": "Evelyne Bertrand",
+  "debutYear": 1978
+}
+
+### Get bag line by id
+GET {{baseUrl}}/api/bag-lines/{{lineId}}
+
+### Update bag line
+PUT {{baseUrl}}/api/bag-lines/{{lineId}}
+Content-Type: application/json
+
+{
+  "name": "Evelyne",
+  "inspirator": "Evelyne Bertrand",
+  "debutYear": 1978
+}
+
+### Get all bag models
+GET {{baseUrl}}/api/bag-models
+
+### Get models in existing bag line (200 OK, [] if empty)
+GET {{baseUrl}}/api/bag-lines/{{lineId}}/models
+
+### Get models in non-existent bag line (404 Not Found)
+GET {{baseUrl}}/api/bag-lines/{{missingLineId}}/models
+
+### Create model in existing bag line (201 Created)
+POST {{baseUrl}}/api/bag-lines/{{lineId}}/models
+Content-Type: application/json
+
+{
+  "leather": "Box Calf",
+  "hardwareType": "Gold",
+  "sizeCm": 20,
+  "priceEur": 9800.0,
+  "color": "Black"
+}
+
+### Create model in non-existent bag line (404 Not Found)
+POST {{baseUrl}}/api/bag-lines/{{missingLineId}}/models
+Content-Type: application/json
+
+{
+  "leather": "Lambskin",
+  "hardwareType": "Silver",
+  "sizeCm": 20,
+  "priceEur": 8900.0,
+  "color": "Ivory"
+}
+
+### Get single model in bag line
+GET {{baseUrl}}/api/bag-lines/{{lineId}}/models/{{modelId}}
+
+### Update model in bag line
+PUT {{baseUrl}}/api/bag-lines/{{lineId}}/models/{{modelId}}
+Content-Type: application/json
+
+{
+  "leather": "Fjord",
+  "hardwareType": "Palladium",
+  "sizeCm": 25,
+  "priceEur": 10200.0,
+  "color": "Burgundy"
+}
+
+### Delete model from bag line
+DELETE {{baseUrl}}/api/bag-lines/{{lineId}}/models/{{modelId}}
+
+### Delete bag line (cascades to its models)
+DELETE {{baseUrl}}/api/bag-lines/{{lineId}}

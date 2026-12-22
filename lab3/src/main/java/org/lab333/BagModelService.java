@@ -12,10 +12,12 @@ import java.util.UUID;
 public class BagModelService {
 
     private final BagModelRepo bagModelRepository;
+    private final BagLineRepo bagLineRepository;
 
     @Autowired
-    public BagModelService(BagModelRepo bagModelRepository) {
-        this.bagModelRepository = bagModelRepository; // injection by constructor
+    public BagModelService(BagModelRepo bagModelRepository, BagLineRepo bagLineRepository) {
+        this.bagModelRepository = bagModelRepository;
+        this.bagLineRepository = bagLineRepository;
     }
 
     @Transactional(readOnly = true)
@@ -39,5 +41,28 @@ public class BagModelService {
     @Transactional
     public void deleteById(UUID id) {
         bagModelRepository.deleteById(id);
+    }
+
+    //ADDED
+    @Transactional
+    public void delete(BagModel bagModel) {
+        if (bagModel.getBagLine() != null) {
+            bagModel.getBagLine().removeModel(bagModel); // removes also from bagline list of models
+        }
+        bagModelRepository.delete(bagModel);
+    }
+
+    @Transactional
+    public BagModel addToLine(UUID lineId, BagModel model) { // opens one read/write jpa transaction
+        BagLine managedLine = bagLineRepository.findById(lineId).orElseThrow(); // loads parent bag line; 500 if not exists
+        if (model.getId() == null) {
+            model.setId(UUID.randomUUID());
+        }
+        model.setBagLine(managedLine); // sets the owning @ManyToOne side so the bag_line_id foreign key points to the managed BagLine
+        BagModel managedModel = bagModelRepository.save(model); // solves NonUniqueObjectException on flush/cascade if another instance with the same id is already in the persistence context or if save + collection mutation collides
+        if (!managedLine.getModels().contains(managedModel)) {
+            managedLine.getModels().add(managedModel);
+        }
+        return managedModel;
     }
 }
