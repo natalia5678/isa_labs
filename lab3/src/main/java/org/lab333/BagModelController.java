@@ -9,7 +9,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-@RestController
+@RestController // Combines @Controller and @ResponseBody so return values serialize directly to JSON
 @RequestMapping("/api") // this one is the root so it can expose both /api/bag-models and the hierarchical /api/bag-lines/{lineId}/models routes
 public class BagModelController {
 
@@ -28,7 +28,7 @@ public class BagModelController {
                 .toList();
     }
 
-    @GetMapping("/bag-lines/{lineId}/models") // first line id search, then all models within the line
+    @GetMapping("/bag-lines/{lineId}/models") // first seraches for parent line id, then all models within the line
     public ResponseEntity<List<BagModelSummaryDto>> getByLine(@PathVariable UUID lineId) {
         return bagLineService.findById(lineId)
                 .map(line -> ResponseEntity.ok(
@@ -37,7 +37,7 @@ public class BagModelController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/bag-lines/{lineId}/models/{modelId}") // get a particular model of a given line
+    @GetMapping("/bag-lines/{lineId}/models/{modelId}") // get a particular model inside a given line
     public ResponseEntity<BagModelReadDto> getOne(
             @PathVariable UUID lineId,
             @PathVariable UUID modelId) {
@@ -65,7 +65,7 @@ public class BagModelController {
                     URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                             .path("/{id}")
                             .buildAndExpand(saved.getId())
-                            .toUri();
+                            .toUri(); // builds a location uri from the current request + /{id} using saved.getId(), and returns 201 Created with BagModelReadDto
                     return ResponseEntity.created(location).body(toReadDto(saved)); // created + location returned
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
