@@ -61,8 +61,7 @@ public class BagModelController {
                             .color(dto.color())
                             .bagLine(line)
                             .build();
-                    line.addModel(model);
-                    BagModel saved = bagModelService.save(model);
+                    BagModel saved = bagModelService.addToLine(lineId, model);
                     URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                             .path("/{id}")
                             .buildAndExpand(saved.getId())

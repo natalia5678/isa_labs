@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:8080
-@lineId = c288329e-eba3-4d7a-822a-fbf7d380d178
+@lineId = 27160d19-6688-4990-b79e-af78a642d708
 @missingLineId = 99999999-9999-9999-9999-999999999999
-@modelId = 89401251-1831-4676-9ad1-f7c23c58cc08
+@modelId = b0adffe1-a231-4523-a98f-ac4ef9b12ca7
 
 ### Get all bag lines
 GET {{baseUrl}}/api/bag-lines
@@ -11,9 +11,9 @@ POST {{baseUrl}}/api/bag-lines
 Content-Type: application/json
 
 {
-  "name": "Classic Flap",
-  "inspirator": "Coco Chanel",
-  "debutYear": 1955
+  "name": "Evelyne",
+  "inspirator": "Evelyne Bertrand",
+  "debutYear": 1978
 }
 
 ### Get bag line by id
@@ -24,9 +24,9 @@ PUT {{baseUrl}}/api/bag-lines/{{lineId}}
 Content-Type: application/json
 
 {
-  "name": "Classic Flap Medium",
-  "inspirator": "Coco Chanel",
-  "debutYear": 1955
+  "name": "Evelyne",
+  "inspirator": "Evelyne Bertrand",
+  "debutYear": 1978
 }
 
 ### Get all bag models
@@ -43,9 +43,9 @@ POST {{baseUrl}}/api/bag-lines/{{lineId}}/models
 Content-Type: application/json
 
 {
-  "leather": "Caviar",
+  "leather": "Box Calf",
   "hardwareType": "Gold",
-  "sizeCm": 25,
+  "sizeCm": 20,
   "priceEur": 9800.0,
   "color": "Black"
 }
@@ -70,7 +70,7 @@ PUT {{baseUrl}}/api/bag-lines/{{lineId}}/models/{{modelId}}
 Content-Type: application/json
 
 {
-  "leather": "Caviar",
+  "leather": "Fjord",
   "hardwareType": "Palladium",
   "sizeCm": 25,
   "priceEur": 10200.0,
